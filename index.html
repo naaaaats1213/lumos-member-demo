@@ -147,7 +147,7 @@ h2{font-size:20px;line-height:1.25;margin:20px 0 10px;font-weight:900}
     </div>
     <button class="btn full" id="scanGo">読み取る（デモ）</button>
     <button class="skip" id="scanSkip">スキップしてお店に入る（デモ用）</button>
-    <p class="muted" style="text-align:center">本番ではスマホのカメラが起動します。デモではボタンで読み取りを再現しています。</p>
+    <p class="muted" style="text-align:center">スマホのカメラで店内の2次元バーコードを読み取ると、そのお店に直接入れます（デモでも動きます）。この画面ではボタンで読み取りを再現しています。</p>
   </div>
 </section>
 
@@ -427,7 +427,11 @@ document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',(
 $('gateLogo').innerHTML = logo();
 const gateCheck=()=>{$('gateGo').disabled=!($('g1').checked&&$('g2').checked);};
 ['g1','g2'].forEach(id=>$(id).addEventListener('change',gateCheck));
-$('gateGo').addEventListener('click',()=>{renderHome();show('home');});
+let passed=false;
+const shopFromHash=()=>{const m=/^#shop-([a-z]+)$/.exec(location.hash);return m&&STORES.find(x=>x.id===m[1]);};
+function arriveByQr(){const s=shopFromHash(); if(!s||!passed) return false; cur=s; enterStore(true); toast(`${s.name}の2次元バーコードを読み取りました`); try{history.replaceState(null,'',location.pathname);}catch(e){} return true;}
+$('gateGo').addEventListener('click',()=>{passed=true; if(!arriveByQr()){renderHome();show('home');}});
+window.addEventListener('hashchange',arriveByQr);
 
 /* ---- トップ ---- */
 const SVC_LABEL={stamp:'スタンプ',coupon:'特典',event:'イベント',game:'ゲーム'};
