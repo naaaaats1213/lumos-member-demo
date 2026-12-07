@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BAR LUMOS 会員アプリ デモ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 夜のカウンター越しの、気さくで温かい会員アプリ
+   IDEA: 黄色い看板「BAR LUMOS」と木の棚。系列店の丸いロゴが並ぶ
+   PICTURE: 丸ロゴの店舗ボタン、店内QRの読み取り枠、電球スタンプ、ゲーム台
+   COLOUR and TYPE: 看板の黄 #F5D417、墨の黒、木目ベージュ。Josefin Sans + Zen Kaku Gothic New
+   LAYOUT: スマホ1カラム。トップ=系列店一覧 → QR読み取り → 店舗内は下部タブ */
+:root{color-scheme:light dark;--y:#F5D417;--k:#16130f;--wood:light-dark(#e9dcc6,#2a221a);--wood2:light-dark(#dccaa9,#221b14);--panel:light-dark(#fffaf0,#1c1712);--ink:light-dark(#16130f,#f3ece0);--sub:light-dark(#6b5d4b,#b7a88f);--line:light-dark(#d6c6a8,#3d3226);--red:#c4442b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;background:repeating-linear-gradient(90deg,var(--wood) 0 38px,var(--wood2) 38px 40px,var(--wood) 40px 120px);min-height:100vh}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2b6fd6;outline-offset:2px}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,rgba(255,230,150,.55),transparent 60%);padding-bottom:96px}
+.scr{display:none}.scr.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:20px;line-height:1.25;margin:20px 0 10px;font-weight:900}
+.panel{background:var(--panel);border:1.5px solid var(--k);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 3px 0 var(--k)}
+.muted{color:var(--sub);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--k);background:var(--y);color:var(--k);font-weight:700}
+.btn.ghost{background:var(--panel);color:var(--ink)}.btn.dark{background:var(--k);color:var(--y)}
+.btn.full{width:100%}.btn svg{width:18px;height:18px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wrap{padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bulb" viewBox="0 0 40 52"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6a14 14 0 0 0-8.4 25.2c1.6 1.4 2.4 3.2 2.4 5V39h12v-2.8c0-1.8.8-3.6 2.4-5A14 14 0 0 0 20 6z"/><path d="M14 44h12M16 49h8"/><circle cx="15" cy="20" r="3.4"/><circle cx="25" cy="20" r="3.4"/><path d="M18.4 20h3.2M15 27q5 4 10 0"/></g></symbol>
+  <symbol id="s-h" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7-4.5-9.5-9A5 5 0 0 1 12 6a5 5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></symbol>
+  <symbol id="s-d" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 10-8 10-8-10z"/></symbol>
+  <symbol id="s-s" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2s-8 6-8 11a4 4 0 0 0 7 2.6L10 21h4l-1-5.4A4 4 0 0 0 20 13c0-5-8-11-8-11z"/></symbol>
+  <symbol id="s-c" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="7" r="4"/><circle cx="7" cy="13.5" r="4"/><circle cx="17" cy="13.5" r="4"/><path d="M11 13h2l1.2 8H9.8z"/></g></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path fill="currentColor" d="M15 3a9 9 0 1 0 6 15.5A8 8 0 0 1 15 3z"/></symbol>
+  <symbol id="warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5" stroke-linecap="round"/></g></symbol>
+</svg>
+
+<!-- ===== 年齢確認・規約同意 ===== -->
+<style>
+.gate{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px 20px}
+.gate h1{font-size:24px;line-height:1.3;margin:22px 0 8px;text-align:center}
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:15px}
+.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#16130f}
+.sign{position:relative;background:var(--y);color:var(--k);border-radius:6px;padding:18px 16px;box-shadow:0 14px 30px rgba(60,40,0,.32),inset 0 0 0 1px rgba(0,0,0,.15)}
+.sign::before{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(115deg,rgba(255,255,255,.35),transparent 35%);pointer-events:none}
+.lg{font-family:"Josefin Sans",sans-serif;font-weight:700;text-align:center;color:var(--k)}
+.lg .b{letter-spacing:.5em;padding-left:.5em;line-height:1}
+.lg .r{height:.11em;background:var(--k);border-radius:2px;margin:.22em 0}
+.lg .n{font-size:1.28em;letter-spacing:.16em;padding-left:.16em;line-height:1;display:flex;justify-content:center;align-items:flex-end}
+.lg .n svg{width:.78em;height:1.02em;margin:0 .08em -.06em}
+</style>
+<section class="scr on" id="s-gate">
+  <div class="gate">
+    <div class="sign" style="font-size:34px;padding:22px 16px" id="gateLogo"></div>
+    <h1>20歳以上の方のみご利用いただけます</h1>
+    <div class="panel">
+      <label class="check"><input type="checkbox" id="g1">私は20歳以上です</label>
+      <label class="check"><input type="checkbox" id="g2"><span>利用規約とプライバシーポリシーに同意します<br><span class="muted">（デモでは本文は省略しています）</span></span></label>
+      <label class="check"><input type="checkbox" id="g3"><span>お店からのお知らせを受け取る（任意）</span></label>
+      <button class="btn full dark" id="gateGo" disabled style="margin-top:8px">はじめる</button>
+    </div>
+    <p class="muted" style="text-align:center">20歳未満の方の飲酒、飲酒運転は法律で禁止されています。</p>
+  </div>
+</section>
+
+<!-- ===== トップ：系列店一覧 ===== -->
+<style>
+.hero{padding:18px 16px 4px}
+.memcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:14px;padding-top:12px;border-top:2px dashed rgba(0,0,0,.35)}
+.memcard b{display:block;font-size:18px;line-height:1.2}
+.memcard small{font-size:12px}
+.qr{width:72px;height:72px;background:#fff;padding:4px;border-radius:4px;border:1.5px solid var(--k)}
+.stores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+.store{border:0;background:none;padding:0;text-align:center;display:flex;flex-direction:column;align-items:center}
+.badge{width:100%;max-width:150px;aspect-ratio:1;border-radius:50%;box-shadow:0 6px 0 var(--k),0 10px 18px rgba(60,40,0,.3);transition:transform .15s;background:#fff;overflow:hidden}
+.badge img{width:100%;height:100%;display:block}
+.badge .own{width:100%;height:100%;background:var(--y);display:grid;place-items:center;font-size:clamp(15px,4.6vw,19px);padding:0 14%;border:3px solid var(--k);border-radius:50%}
+.badge .txt{width:100%;height:100%;background:var(--k);color:var(--y);display:grid;place-items:center;border-radius:50%;font-weight:900;font-size:clamp(20px,6vw,26px);border:3px solid var(--y);box-shadow:inset 0 0 0 5px var(--k)}
+.store:hover .badge{transform:translateY(-2px)}
+.store .cap{display:block;margin-top:12px;font-weight:700;font-size:15px;line-height:1.3}
+.store .cap small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:4px}
+.chip{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:5px;padding:0 6px;color:var(--sub);white-space:nowrap}
+</style>
+<section class="scr" id="s-home">
+  <div class="hero">
+    <div class="sign">
+      <div style="font-size:30px" id="homeLogo"></div>
+      <div class="memcard">
+        <div><small>系列店共通 会員証／No.<span id="mNo"></span></small><b id="mName"></b><small id="mStamp"></small></div>
+        <svg class="qr" id="mQr" viewBox="0 0 25 25" shape-rendering="crispEdges" aria-label="会員QR（デモ用）"></svg>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <h2>ご来店のお店を選んでください</h2>
+    <div class="stores" id="storeList"></div>
+    <p class="muted" style="margin-top:18px">会員証とスタンプは全店共通です。各店の業態・特典・ゲーム・イベントはデモ用の仮の設定です。</p>
+  </div>
+</section>
+
+<!-- ===== 店内QR読み取り ===== -->
+<style>
+.scan{padding:14px 16px}
+.scanlogo{width:84px;margin:6px auto 0}
+.scanlogo .badge{box-shadow:0 4px 0 var(--k)}
+.scan h1{font-size:22px;line-height:1.3;text-align:center;margin:14px 0 4px}
+.finder{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:18px auto;border-radius:18px;background:radial-gradient(circle at 50% 40%,#3a3127,#110e0b);overflow:hidden}
+.finder::before{content:"";position:absolute;inset:18%;border-radius:6px;background:
+ linear-gradient(var(--y),var(--y)) left top/34px 5px no-repeat,linear-gradient(var(--y),var(--y)) left top/5px 34px no-repeat,
+ linear-gradient(var(--y),var(--y)) right top/34px 5px no-repeat,linear-gradient(var(--y),var(--y)) right top/5px 34px no-repeat,
+ linear-gradient(var(--y),var(--y)) left bottom/34px 5px no-repeat,linear-gradient(var(--y),var(--y)) left bottom/5px 34px no-repeat,
+ linear-gradient(var(--y),var(--y)) right bottom/34px 5px no-repeat,linear-gradient(var(--y),var(--y)) right bottom/5px 34px no-repeat}
+.finder .fake{position:absolute;inset:28%;opacity:.35}
+.finder .line{position:absolute;left:18%;right:18%;height:3px;background:var(--y);box-shadow:0 0 12px var(--y);top:20%;animation:scanl 1.6s ease-in-out infinite alternate}
+@keyframes scanl{to{top:80%}}
+.finder.ok{background:radial-gradient(circle at 50% 40%,#4b4320,#16130f)}
+.finder .done{position:absolute;inset:0;display:none;place-items:center;color:var(--y)}
+.finder.ok .done{display:grid}.finder.ok .line,.finder.ok .fake{display:none}
+.finder .done svg{width:90px;height:90px}
+.skip{display:block;margin:12px auto 0;background:none;border:0;text-decoration:underline;color:var(--sub);font-size:14px;min-height:44px;padding:0 12px}
+</style>
+<section class="scr" id="s-scan">
+  <div class="shead" style="display:flex;align-items:center;gap:10px;padding:14px 16px 0">
+    <button class="back" data-home aria-label="店舗一覧へ戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <b id="scanName"></b>
+  </div>
+  <div class="scan">
+    <div class="scanlogo" id="scanLogo"></div>
+    <h1>店内の2次元バーコードを読み取ってください</h1>
+    <p class="muted" style="text-align:center;margin:0">カウンターやテーブルに置いてあります。読み取ると来店スタンプが付きます。</p>
+    <div class="finder" id="finder">
+      <svg class="fake" id="fakeQr" viewBox="0 0 25 25" shape-rendering="crispEdges"></svg>
+      <div class="line"></div>
+      <div class="done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg></div>
+    </div>
+    <button class="btn full" id="scanGo">読み取る（デモ）</button>
+    <button class="skip" id="scanSkip">スキップしてお店に入る（デモ用）</button>
+    <p class="muted" style="text-align:center">本番ではスマホのカメラが起動します。デモではボタンで読み取りを再現しています。</p>
+  </div>
+</section>
+
+<!-- ===== 店舗内 ===== -->
+<style>
+.shead{display:flex;align-items:center;gap:10px;padding:14px 16px 4px}
+.back{border:1.5px solid var(--k);background:var(--panel);border-radius:10px;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.back svg{width:20px;height:20px}
+.shead .nm{font-weight:900;font-size:18px;line-height:1.2}
+.shead .nm small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+.view{display:none;padding:0 16px}.view.on{display:block;animation:fade .25s ease}
+.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.st{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:12px;color:var(--sub);font-weight:700}
+.st.on{border:2px solid var(--k);background:var(--y);color:var(--k);box-shadow:0 0 14px rgba(245,212,23,.8)}
+.st.on svg{width:58%;height:70%}
+.st.goal{border-style:solid;border-color:var(--k)}
+.ci{display:flex;align-items:center;gap:10px}
+.ci svg{width:28px;height:28px;flex:none}
+.cp{display:grid;grid-template-columns:64px minmax(0,1fr);border:1.5px solid var(--k);border-radius:12px;overflow:hidden;margin-bottom:12px;background:var(--panel);box-shadow:0 3px 0 var(--k)}
+.cp .l{background:var(--y);color:var(--k);display:grid;place-items:center;border-right:2px dashed var(--k);font:700 12px/1.2 "Josefin Sans",sans-serif;text-align:center;padding:4px}
+.cp.used{opacity:.5}
+.cp .r{padding:12px 14px}
+.cp b{display:block;font-size:16px;line-height:1.35}
+.ev{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+.cal{background:var(--k);color:var(--y);border-radius:10px;text-align:center;padding:6px 0;font-family:"Josefin Sans",sans-serif;font-weight:700}
+.cal b{display:block;font-size:26px;line-height:1}
+.cal span{font-size:12px}
+.ev h3{margin:0 0 2px;font-size:17px;line-height:1.35}
+.tg{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:5px;background:var(--y);color:var(--k);border:1px solid var(--k);margin-right:4px}
+.empty{text-align:center;color:var(--sub);padding:26px 10px;border:1.5px dashed var(--line);border-radius:12px;margin-bottom:12px}
+</style>
+<section class="scr" id="s-store">
+  <div class="shead">
+    <button class="back" data-home aria-label="店舗一覧へ戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="nm" id="sName"></div>
+  </div>
+  <div class="view" id="v-card">
+    <div class="panel ci" id="ciBox"></div>
+    <h2 id="stTitle">共通スタンプ</h2>
+    <div class="panel">
+      <div class="stamps" id="stamps"></div>
+      <p style="margin:12px 0 0;font-weight:700" id="stNext"></p>
+      <p class="muted" style="margin:2px 0 0" id="stRule"></p>
+    </div>
+    <h2>このお店でのご来店</h2>
+    <div class="panel row"><span id="visitHere"></span><span class="muted" id="visitAll"></span></div>
+  </div>
+  <div class="view" id="v-coupon">
+    <h2>使える特典</h2>
+    <div id="cpList"></div>
+    <p class="muted">特典はスタッフの前で「使う」を押してください。使用後は元に戻せません。</p>
+  </div>
+  <div class="view" id="v-event">
+    <h2>イベント・お知らせ</h2>
+    <div id="evList"></div>
+  </div>
+
+<style>
+.table{background:radial-gradient(ellipse at 50% 30%,#2f5a3d,#173022);border:6px solid #5a3b1f;border-radius:18px;padding:18px 14px;color:#f3ece0;box-shadow:inset 0 0 30px rgba(0,0,0,.5),0 6px 0 var(--k);min-height:340px;display:flex;flex-direction:column;justify-content:center}
+.table .btn{border-color:#0b0a08}
+.gtitle{text-align:center;font-size:24px;font-weight:900;margin:0 0 4px}
+.prize{text-align:center;margin:0 0 16px}
+.prize b{color:var(--y)}
+.msg{text-align:center;font-weight:700;min-height:48px;margin:0 0 10px;line-height:1.5}
+.cards{display:flex;justify-content:center;align-items:center;gap:18px;margin:6px 0 14px}
+.pc{width:92px;height:130px;border-radius:9px;background:#fffdf6;color:#16130f;border:1px solid #bbb;position:relative;box-shadow:0 6px 14px rgba(0,0,0,.4);font-family:"Josefin Sans",sans-serif;font-weight:700}
+.pc.red{color:#c4442b}
+.pc .tl{position:absolute;left:8px;top:6px;font-size:22px;line-height:1;text-align:center}
+.pc .tl svg{display:block;width:16px;height:16px;margin:2px auto 0}
+.pc .mid{position:absolute;inset:0;display:grid;place-items:center}
+.pc .mid svg{width:44px;height:44px}
+.pc.back{background:repeating-linear-gradient(45deg,var(--y) 0 8px,#16130f 8px 16px);border:4px solid #fffdf6}
+.pc.flip{animation:flip .35s ease}
+@keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
+.vs{font:700 14px/1 "Josefin Sans",sans-serif;opacity:.8}
+.streak{display:flex;justify-content:center;gap:8px;margin-bottom:10px;color:rgba(255,255,255,.25)}
+.streak .on{color:var(--y);filter:drop-shadow(0 0 6px rgba(245,212,23,.9))}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.board{display:block;width:min(70vw,240px);height:auto;margin:0 auto 12px}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.mem button{aspect-ratio:5/7;border-radius:8px;border:2px solid #fffdf6;background:repeating-linear-gradient(45deg,var(--y) 0 6px,#16130f 6px 12px);padding:0;display:grid;place-items:center}
+.mem button.open{background:#fffdf6;color:#16130f;font:700 18px/1 "Josefin Sans",sans-serif}
+.mem button.open.red{color:#c4442b}
+.mem button.gone{visibility:hidden}
+.mem button svg{width:22px;height:22px;display:block;margin:2px auto 0}
+.clock{text-align:center;font:700 64px/1 "Josefin Sans",sans-serif;color:var(--y);margin:6px 0 12px;font-variant-numeric:tabular-nums}
+.hand{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:72px;font-size:14px}
+.hand svg{width:30px;height:30px}
+.vsrow{display:flex;justify-content:space-around;align-items:center;margin-bottom:10px;text-align:center}
+.vsrow svg{width:56px;height:56px;color:var(--y)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tile{position:relative;aspect-ratio:1;border-radius:12px;background:#fffdf6;color:#16130f;display:grid;place-items:center;overflow:hidden;border:0;padding:0}
+.tile svg{width:56%;height:56%}
+.tile .cov{position:absolute;inset:0;background:repeating-linear-gradient(135deg,#bdbdbd 0 6px,#9e9e9e 6px 12px);display:grid;place-items:center;color:#333;font-weight:700;font-size:13px;transition:opacity .4s,transform .4s}
+.tile.open .cov{opacity:0;transform:scale(1.2)}
+</style>
+  <div class="view" id="v-game">
+    <h2 id="gHead">ゲーム</h2>
+    <div class="table" id="gStage"></div>
+    <div class="panel" style="margin-top:14px">
+      <b>あそびかた</b>
+      <p style="margin:4px 0 0;font-size:14px" id="gRule"></p>
+      <p class="muted" style="margin:6px 0 0" id="gLimit"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== お店側設定 ===== -->
+<style>
+.pick{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.pick button{flex:none;width:64px;border:0;background:none;padding:0;scroll-snap-align:start;font-size:11px;font-weight:700;line-height:1.2}
+.pick .badge{box-shadow:0 3px 0 var(--k);margin-bottom:4px;font-size:9px}
+.pick .badge .txt{font-size:13px}
+.pick .badge .own,.scanlogo .badge .own{font-size:9px;padding:0 16%;border-width:2px}
+.pick button[aria-pressed=true] .badge{outline:3px solid #2b6fd6;outline-offset:2px}
+.fld{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.fld:first-of-type{border-top:0}
+.fld select,.fld input{width:100%;min-height:44px;border:1.5px solid var(--k);border-radius:10px;padding:0 10px;background:var(--panel);font-size:16px}
+.sws{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;min-height:44px}
+.sw input{appearance:none;width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:.2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked{background:var(--k)}.sw input:checked::after{left:25px;background:var(--y)}
+.wn{border:1.5px solid var(--k);border-left:8px solid var(--y);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--panel)}
+.wn.hi{border-left-color:var(--red)}
+.wn h4{margin:0 0 4px;font-size:15px;line-height:1.4;display:flex;gap:6px;align-items:flex-start}
+.wn h4 svg{width:20px;height:20px;flex:none;margin-top:1px}
+.wn.hi h4 svg{color:var(--red)}
+.wn p{margin:0;font-size:14px}
+.wn .src{margin-top:6px;font-size:12px;color:var(--sub)}
+.srcs{margin:0;padding-left:1.2em;font-size:13px}
+.srcs li{margin-bottom:6px;overflow-wrap:anywhere;word-break:break-all}
+.srcs a{color:inherit;overflow-wrap:anywhere}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--k);border-radius:12px;padding:4px;margin:6px 0 14px}
+.seg button{border:0;background:none;color:#e9dcc6;font-weight:700;min-height:44px;border-radius:9px;font-size:15px}
+.seg button[aria-selected=true]{background:var(--y);color:var(--k)}
+.seg.sub{background:var(--panel);border:1.5px solid var(--k)}
+.seg.sub button{color:var(--ink)}
+.msearch{width:100%;min-height:44px;border:1.5px solid var(--k);border-radius:10px;padding:0 12px;background:var(--panel);font-size:16px;margin-bottom:12px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 4px}
+.flow span{background:var(--y);color:var(--k);border:1.5px solid var(--k);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:700}
+.flow i{font-style:normal;color:var(--sub);font-weight:700}
+.things{display:grid;gap:8px}
+.thing{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.thing:first-child{border-top:0}
+.kind{font-size:11px;font-weight:700;border-radius:5px;padding:1px 0;width:3.6em;text-align:center;white-space:nowrap;border:1px solid var(--k)}
+.kind.k-app{background:var(--k);color:var(--y)}.kind.k-obj{background:var(--y);color:var(--k)}.kind.k-per{background:var(--panel)}
+.thing b{display:block;font-size:15px;line-height:1.4}
+.thing p{margin:0;font-size:14px}
+details.mi{background:var(--panel);border:1.5px solid var(--k);border-radius:12px;margin-bottom:10px;box-shadow:0 2px 0 var(--k)}
+details.mi>summary{list-style:none;cursor:pointer;padding:12px 40px 12px 14px;font-weight:700;line-height:1.4;position:relative;min-height:44px}
+details.mi>summary::-webkit-details-marker{display:none}
+details.mi>summary::after{content:"";position:absolute;right:16px;top:50%;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-70%) rotate(45deg);transition:.2s}
+details.mi[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.mib{padding:0 14px 14px;font-size:14px}
+.mib ol{margin:0;padding-left:1.4em}.mib ol li{margin-bottom:6px}
+.mib .tip{margin-top:8px;padding:8px 10px;border-radius:8px;background:light-dark(#fbf3d1,#2b2615);font-size:13px}
+.prod{display:inline-block;font-size:11px;font-weight:700;border:1px dashed var(--sub);color:var(--sub);border-radius:5px;padding:0 6px;margin-left:4px;white-space:nowrap;vertical-align:1px}
+.tr dl{margin:0}.tr dt{font-weight:700;font-size:13px;color:var(--sub);margin-top:8px}.tr dt:first-child{margin-top:0}.tr dd{margin:2px 0 0}
+.tr dd ol{padding-left:1.4em;margin:0}
+.mh{font-size:17px;margin:20px 0 8px;font-weight:900}
+</style>
+<section class="scr" id="s-admin">
+  <div class="shead">
+    <button class="back" data-home aria-label="戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="nm">お店側の画面<small>デモ：変更はこの画面を開いている間だけ反映されます</small></div>
+  </div>
+  <div class="wrap">
+    <div class="seg" role="tablist" aria-label="お店側の画面">
+      <button role="tab" data-adm="set" aria-selected="true">設定と注意</button>
+      <button role="tab" data-adm="man" aria-selected="false">マニュアル</button>
+    </div>
+  </div>
+  <div class="wrap" id="admMan" hidden>
+    <div class="seg sub" role="tablist" aria-label="マニュアルの視点">
+      <button role="tab" data-man="guest" aria-selected="true">お客様の視点</button>
+      <button role="tab" data-man="staff" aria-selected="false">お店の視点</button>
+    </div>
+    <input class="msearch" id="mSearch" type="search" placeholder="困りごとを検索（例：読み取れない、期限）" autocomplete="off">
+    <div id="manBody"></div>
+  </div>
+  <div class="wrap" id="admSet">
+    <div class="pick" id="pick" role="group" aria-label="設定するお店"></div>
+    <div class="panel" id="cfgForm"></div>
+    <h2 id="wnHead">特典を出すときの注意</h2>
+    <div id="wnList"></div>
+    <h2>参考にした公的資料</h2>
+    <div class="panel">
+      <ul class="srcs" id="srcList"></ul>
+      <p class="muted" style="margin:8px 0 0">確認日：2026/12/7。この画面は公的資料をもとにした注意喚起で、法的な判断ではありません。実施前に、管轄の警察署・消費生活の窓口・弁護士などの専門家に確認してください。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== タブ・共通部品 ===== -->
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:center;background:var(--k);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs.on{display:flex}
+.tabs div{display:flex;width:100%;max-width:480px}
+.tabs button{flex:1;border:0;background:none;color:#b9ad97;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;min-height:52px;border-radius:10px}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-current=true]{color:var(--y)}
+.adminLink{position:fixed;right:12px;bottom:14px;z-index:4;font-size:13px;min-height:40px;box-shadow:0 3px 0 var(--k)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:var(--k);color:var(--y);padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;z-index:30;max-width:90vw;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.ov{position:fixed;inset:0;background:rgba(10,8,5,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.ov.on{display:flex}
+.dlg{background:var(--panel);border:2px solid var(--k);border-top:6px solid var(--y);border-radius:16px;padding:18px;max-width:420px;width:100%}
+.dlg h3{margin:0 0 6px;font-size:20px}
+</style>
+<nav class="tabs" id="tabs"><div id="tabInner"></div></nav>
+<button class="btn ghost adminLink" id="adminBtn">お店側の画面</button>
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TODAY = new Date(); const fmt = d => `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+const addDays = n => fmt(new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+n));
+const hm = d => `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+let uid = 50;
+
+const logo = () => `<div class="lg"><div class="b">BAR</div><div class="r"></div><div class="n">LUM<svg><use href="#bulb"/></svg>S</div><div class="r"></div></div>`;
+const badge = s => `<div class="badge">${s.img?`<img src="${s.img}" alt="${esc(s.name)}">`:s.id==='lumos'?`<div class="own">${logo()}</div>`:`<div class="txt">${esc(s.short||s.name)}</div>`}</div>`;
+
+const TYPES = {bar:'バー',snack:'スナック',food:'飲食店',unknown:'業態未設定'};
+const REWARDS = {
+  disc:{t:'お会計割引券',kind:'discount',note:'割引額は店舗で設定（要確認）'},
+  darts:{t:'ダーツゲーム1回無料券',kind:'free'},
+  topping:{t:'トッピング無料券',kind:'free'},
+  beer:{t:'ビール1杯無料券',kind:'free',alcohol:true},
+  karaoke:{t:'カラオケ1曲サービス（仮）',kind:'free'}
+};
+const EV_ALL={d:addDays(6),t:'系列店スタンプラリー',body:'期間中に2店舗以上ご来店でスタンプ2倍。',tag:'全店'};
+const STORES = [
+ {id:'lumos',img:'',name:'BAR LUMOS',type:'bar',svc:{stamp:true,coupon:true,event:true,game:true},goal:10,sr:'disc',gr:'darts',game:'hilo',
+  events:[EV_ALL,{d:addDays(13),t:'トランプ大会ナイト',body:'お客様同士のハイ＆ロー大会。参加無料。',tag:'BAR LUMOS'}]},
+ {id:'just',img:'img/barjust.png',name:'BAR JUST',type:'bar',svc:{stamp:true,coupon:true,event:true,game:true},goal:10,sr:'disc',gr:'disc',game:'darts',events:[EV_ALL]},
+ {id:'rumosu',img:'img/rumosu.png',name:'スナック るーもす!',type:'snack',svc:{stamp:true,coupon:true,event:true,game:true},goal:10,sr:'karaoke',gr:'karaoke',game:'memory',events:[EV_ALL]},
+ {id:'marujyu',img:'img/marujyu.png',name:'まる重',type:'food',svc:{stamp:true,coupon:true,event:true,game:true},goal:8,sr:'topping',gr:'topping',game:'stop',events:[EV_ALL]},
+ {id:'asobiba',img:'',short:'あそびば',name:'あそびば',type:'unknown',svc:{stamp:true,coupon:true,event:true,game:true},goal:8,sr:'topping',gr:'topping',game:'janken',events:[EV_ALL]},
+ {id:'tori',img:'img/torichaoz.png',name:'都町中華 とりちゃおず',type:'food',svc:{stamp:true,coupon:true,event:true,game:true},goal:8,sr:'beer',gr:'beer',game:'scratch',events:[EV_ALL]}
+];
+STORES.forEach(s=>s.coupons=[]);
+STORES[0].coupons.push({id:1,t:'お会計割引券',note:'スタンプ10個達成特典／割引額は店舗で設定（要確認）',until:addDays(90)});
+const ME = {no:'000128',name:'デモ 会員 様',stamps:6,visits:{lumos:21,just:4,rumosu:2,marujyu:6,asobiba:1,tori:3},played:{},checkin:{}};
+let cur = null;
+
+function qr(no){
+  let seed=[...no].reduce((a,c)=>a*31+c.charCodeAt(0),7), r='';
+  const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
+  const f=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+  for(let y=0;y<25;y++)for(let x=0;x<25;x++){ if(!((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16)) && rnd()>.52) r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`; }
+  return `<g fill="#f3ece0">${r}${f(0,0)}${f(18,0)}${f(0,18)}</g>`;
+}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2400);}
+function dialog(html){$('dlg').innerHTML=html;$('ov').classList.add('on');}
+function closeDlg(){$('ov').classList.remove('on');}
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))closeDlg();});
+
+let gameTimer = null;
+function stopTimers(){ cancelAnimationFrame(gameTimer); clearInterval(gameTimer); gameTimer=null; }
+function show(id){
+  stopTimers();
+  document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
+  $('tabs').classList.toggle('on',id==='store');
+  $('adminBtn').style.display = id==='home' ? '' : 'none';
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>{renderHome();show('home');}));
+
+/* ---- 年齢確認 ---- */
+$('gateLogo').innerHTML = logo();
+const gateCheck=()=>{$('gateGo').disabled=!($('g1').checked&&$('g2').checked);};
+['g1','g2'].forEach(id=>$(id).addEventListener('change',gateCheck));
+$('gateGo').addEventListener('click',()=>{renderHome();show('home');});
+
+/* ---- トップ ---- */
+const SVC_LABEL={stamp:'スタンプ',coupon:'特典',event:'イベント',game:'ゲーム'};
+function renderHome(){
+  $('homeLogo').innerHTML = logo();
+  $('mNo').textContent = ME.no; $('mName').textContent = ME.name;
+  $('mStamp').textContent = `共通スタンプ ${ME.stamps}個`;
+  $('mQr').innerHTML = qr(ME.no).replace('#f3ece0','#16130f');
+  $('storeList').innerHTML = STORES.map(s=>`<button class="store" data-id="${s.id}">${badge(s)}
+    <span class="cap">${esc(s.name)}<small>${TYPES[s.type]}${s.svc.game?`／${GAMES[s.game].name}`:''}</small></span>
+    <span class="chips">${Object.keys(SVC_LABEL).filter(k=>s.svc[k]).map(k=>`<span class="chip">${SVC_LABEL[k]}</span>`).join('')}</span></button>`).join('');
+}
+$('storeList').addEventListener('click',e=>{const b=e.target.closest('.store');if(b)openScan(b.dataset.id);});
+
+/* ---- 店内QR読み取り ---- */
+function openScan(id){
+  cur = STORES.find(s=>s.id===id);
+  $('scanName').textContent = cur.name;
+  $('scanLogo').innerHTML = badge(cur);
+  $('fakeQr').innerHTML = qr('shop-'+cur.id);
+  $('finder').classList.remove('ok'); $('scanGo').disabled=false; $('scanGo').textContent='読み取る（デモ）';
+  show('scan');
+}
+$('scanGo').addEventListener('click',()=>{
+  $('scanGo').disabled=true; $('scanGo').textContent='読み取り中…';
+  setTimeout(()=>{ $('finder').classList.add('ok'); $('scanGo').textContent='読み取りました';
+    setTimeout(()=>enterStore(true),700); },1200);
+});
+$('scanSkip').addEventListener('click',()=>enterStore(false));
+
+/* ---- 店舗 ---- */
+const TABS=[
+ {v:'card',k:'stamp',l:'スタンプ',i:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>'},
+ {v:'coupon',k:'coupon',l:'特典',i:'<path d="M3 8a2 2 0 0 0 0 4 2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>'},
+ {v:'event',k:'event',l:'イベント',i:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'},
+ {v:'game',k:'game',l:'ゲーム',i:'<rect x="4" y="3" width="12" height="17" rx="2"/><path d="M9 21l9-2a2 2 0 0 0 1.5-2.4L17 6"/><path d="M10 9l-2 3 2 3 2-3z"/>'}
+];
+function grant(rKey, note){
+  const r=REWARDS[rKey];
+  cur.coupons.unshift({id:++uid,t:r.t,note:note+(r.note?'／'+r.note:''),until:addDays(note.includes('スタンプ')?90:30),src:note.includes('スタンプ')?'':'game'});
+}
+function enterStore(scanned){
+  if(scanned){
+    ME.stamps++; ME.visits[cur.id]++; ME.checkin[cur.id]=new Date();
+    let msg=`来店スタンプを押しました（${ME.stamps}個）`;
+    if(ME.stamps>=cur.goal){ ME.stamps-=cur.goal; grant(cur.sr,`スタンプ${cur.goal}個達成特典`); msg='スタンプ達成。特典をお届けしました'; }
+    toast(msg);
+  } else toast('スキップしました（デモ：スタンプは付きません）');
+  $('sName').innerHTML = `${esc(cur.name)}<small>${TYPES[cur.type]}</small>`;
+  const tabs = TABS.filter(t=>cur.svc[t.k]);
+  $('tabInner').innerHTML = tabs.map(t=>`<button data-v="${t.v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${t.i}</svg>${t.l}</button>`).join('');
+  renderStore(); show('store'); setView(tabs[0]?.v);
+}
+function setView(v){
+  stopTimers();
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('#tabInner button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+  if(v==='game') renderGame();
+  window.scrollTo(0,0);
+}
+$('tabInner').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v);});
+
+function renderStore(){
+  const g=cur.goal, n=Math.min(ME.stamps,g), rw=REWARDS[cur.sr].t, ci=ME.checkin[cur.id];
+  $('ciBox').innerHTML = ci
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg><div><b>本日チェックイン済み</b><br><span class="muted">${fmt(ci)} ${hm(ci)}</span></div>`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg><div style="flex:1"><b>まだチェックインしていません</b><br><span class="muted">店内のバーコードを読み取るとスタンプが付きます</span></div><button class="btn" id="reScan" style="min-height:40px;padding:0 12px">読み取る</button>`;
+  const rs=$('reScan'); if(rs) rs.onclick=()=>openScan(cur.id);
+  $('stTitle').textContent = `共通スタンプ ${n}/${g}`;
+  $('stamps').innerHTML = Array.from({length:g},(_,i)=>i<n?`<div class="st on"><svg><use href="#bulb"/></svg></div>`:`<div class="st${i===g-1?' goal':''}">${i===g-1?'特典':i+1}</div>`).join('');
+  $('stNext').textContent = `あと${g-n}個で「${rw}」`;
+  $('stRule').textContent = `スタンプは全店共通。このお店では${g}個で「${rw}」と交換できます。`;
+  $('visitHere').innerHTML = `<b>${ME.visits[cur.id]}回</b>`;
+  $('visitAll').textContent = `全店合計 ${Object.values(ME.visits).reduce((a,b)=>a+b,0)}回`;
+  $('cpList').innerHTML = cur.coupons.length ? cur.coupons.map(c=>`<div class="cp${c.used?' used':''}"><div class="l">${c.src==='game'?'GAME':'GIFT'}</div><div class="r"><b>${esc(c.t)}</b><span class="muted">${esc(c.note)}／期限 ${esc(c.until)}</span><div style="margin-top:8px">${c.used?'<span class="muted">使用済み</span>':`<button class="btn" data-use="${c.id}" style="min-height:40px">スタッフの前で使う</button>`}</div></div></div>`).join('') : '<div class="empty">今使える特典はありません</div>';
+  $('evList').innerHTML = cur.events.length ? cur.events.map(e=>{const [,m,d]=e.d.split('/');return `<div class="panel ev"><div class="cal"><span>${m}月</span><b>${d}</b></div><div><span class="tg">${esc(e.tag)}</span><h3>${esc(e.t)}</h3><p style="margin:2px 0 0;font-size:14px">${esc(e.body)}</p></div></div>`;}).join('') : '<div class="empty">予定されているイベントはありません</div>';
+}
+$('cpList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-use]'); if(!b) return;
+  const c=cur.coupons.find(x=>x.id===Number(b.dataset.use));
+  dialog(`<h3>${esc(c.t)}</h3><p>この画面をスタッフに見せてください。スタッフが「確認しました」を押すと使用済みになります。</p><p class="muted">${esc(cur.name)}／${fmt(new Date())} ${hm(new Date())}</p>
+    <div class="row"><button class="btn ghost" data-close>やめる</button><button class="btn dark" id="useOk">確認しました（スタッフ）</button></div>`);
+  $('useOk').onclick=()=>{c.used=true;closeDlg();renderStore();toast('特典を使用しました');};
+});
+
+/* ---- ゲーム共通 ---- */
+const SUITS=['s','h','d','c'], RL=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const cardHtml=(c,flip)=> c ? `<div class="pc${(c.s==='h'||c.s==='d')?' red':''}${flip?' flip':''}"><div class="tl">${RL[c.r]}<svg><use href="#s-${c.s}"/></svg></div><div class="mid"><svg><use href="#s-${c.s}"/></svg></div></div>` : '<div class="pc back"></div>';
+const lights=(n,max)=>`<div class="streak">${Array.from({length:max},(_,i)=>`<svg width="28" height="36" class="${i<n?'on':''}"><use href="#bulb"/></svg>`).join('')}</div>`;
+
+function renderGame(){
+  const g=GAMES[cur.game];
+  $('gHead').textContent = g.name;
+  $('gRule').textContent = g.rule;
+  const played = ME.played[cur.id]===fmt(new Date());
+  $('gLimit').textContent = (played?'本日のチャレンジは終了しています（1日1回）。デモ用にもう一度遊べます。':'参加無料・1日1回。')+' 賞品はお店からのプレゼントです。';
+  startScreen(played);
+}
+function startScreen(played, result){
+  const g=GAMES[cur.game], r=REWARDS[cur.gr];
+  $('gStage').innerHTML = `<p class="gtitle">${result?esc(result):g.name}</p><p class="prize">勝つと <b>${esc(r.t)}</b></p>
+    <button class="btn full" id="gStart">${played?'もう一度（デモ）':'チャレンジする'}</button>`;
+  $('gStart').onclick=()=>{ ME.played[cur.id]=fmt(new Date()); g.play($('gStage'), finish); };
+}
+function finish(win, msg){
+  stopTimers();
+  if(win){ grant(cur.gr, `${GAMES[cur.game].name}で勝利`); renderStore(); toast('特典タブにクーポンを届けました'); }
+  setTimeout(()=>{ startScreen(true, win?'勝ち！クーポンを獲得':(msg||'残念、また明日')); $('gLimit').textContent='本日のチャレンジは終了しています（1日1回）。デモ用にもう一度遊べます。 賞品はお店からのプレゼントです。'; }, win?1200:1500);
+}
+
+/* ---- 各ゲーム ---- */
+const GAMES = {
+ hilo:{name:'ハイ＆ロー',rule:'次のカードが今のカードより「大きい」か「小さい」かを当てます。3回続けて当てると勝ち。同じ数字は引き分けで引き直し。Aが一番小さく、Kが一番大きいです。',
+  play(st,fin){
+    const deck=shuffle(SUITS.flatMap(s=>Array.from({length:13},(_,i)=>({s,r:i+1})))); let a=deck.pop(), b=null, n=0, busy=false;
+    const draw=m=>{st.innerHTML=`${lights(n,3)}<div class="cards">${cardHtml(a)}<span class="vs">NEXT</span>${cardHtml(b,!!b)}</div><p class="msg">${m}</p><div class="two"><button class="btn" data-g="hi">大きい</button><button class="btn" data-g="lo">小さい</button></div>`;};
+    draw('次のカードは大きい？小さい？');
+    st.onclick=e=>{const g=e.target.closest('[data-g]')?.dataset.g; if(!g||busy) return; busy=true; b=deck.pop();
+      if(b.r===a.r){draw('同じ数字。引き分けです');setTimeout(()=>{a=b;b=null;busy=false;draw('もう一度どうぞ');},900);return;}
+      if((g==='hi')!==(b.r>a.r)){draw(`はずれ。${RL[b.r]}でした`);st.onclick=null;fin(false,'はずれ。また明日');return;}
+      n++; if(n>=3){draw('3連続正解！');st.onclick=null;fin(true);return;}
+      draw(`あたり。あと${3-n}回`);setTimeout(()=>{a=b;b=null;busy=false;draw('次のカードは大きい？小さい？');},900);};
+  }},
+ darts:{name:'ダーツ',rule:'動く照準をよく見て「投げる」を押します。3投の合計が100点以上で勝ち。中心のブルは50点、内側の輪は25点、外側は10点です。',
+  play(st,fin){
+    let t=0, n=0, total=0, log=[];
+    st.innerHTML=`<svg class="board" viewBox="0 0 240 240"><circle cx="120" cy="120" r="112" fill="#16130f"/><circle cx="120" cy="120" r="100" fill="#f3ece0"/><circle cx="120" cy="120" r="58" fill="#2f5a3d"/><circle cx="120" cy="120" r="20" fill="#c4442b"/><circle cx="120" cy="120" r="8" fill="#F5D417"/><text x="120" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#f3ece0">25</text><text x="120" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#16130f">10</text><g id="aim"><circle r="12" fill="none" stroke="#F5D417" stroke-width="3"/><path d="M-18 0h12M6 0h12M0-18v12M0 6v12" stroke="#F5D417" stroke-width="3"/></g><g id="hits"></g></svg><p class="msg" id="dMsg">1投目</p><button class="btn full" id="throw">投げる</button>`;
+    const aim=st.querySelector('#aim'); let x=120,y=120;
+    const loop=()=>{t+=0.022; x=120+92*Math.sin(t*1.9); y=120+92*Math.sin(t*2.7+1); aim.setAttribute('transform',`translate(${x},${y})`); gameTimer=requestAnimationFrame(loop);};
+    loop();
+    st.querySelector('#throw').onclick=()=>{
+      const d=Math.hypot(x-120,y-120), p=d<20?50:d<58?25:d<100?10:0; total+=p; n++; log.push(p);
+      st.querySelector('#hits').insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="4" fill="#16130f" stroke="#fff" stroke-width="1.5"/>`);
+      st.querySelector('#dMsg').textContent=`${log.join(' + ')} ＝ ${total}点${n<3?`（${n+1}投目）`:''}`;
+      if(n>=3){ stopTimers(); st.querySelector('#throw').disabled=true; fin(total>=100, `${total}点。100点まであと少し`); }
+    };
+  }},
+ memory:{name:'神経衰弱',rule:'裏返ったトランプ12枚から同じカードのペアを探します。ミス6回までに全6ペアをそろえると勝ちです。',
+  play(st,fin){
+    const base=[{r:1,s:'s'},{r:13,s:'h'},{r:12,s:'d'},{r:11,s:'c'},{r:10,s:'h'},{r:9,s:'s'}];
+    const cards=shuffle([...base,...base].map((c,i)=>({...c,k:i}))); let open=[], miss=0, got=0, lock=false;
+    const face=c=>`${RL[c.r]}<svg><use href="#s-${c.s}"/></svg>`;
+    st.innerHTML=`<p class="msg" id="mMsg">ミスできる回数：あと6回</p><div class="mem">${cards.map((c,i)=>`<button data-i="${i}" aria-label="カード${i+1}"></button>`).join('')}</div>`;
+    const btns=[...st.querySelectorAll('.mem button')];
+    st.querySelector('.mem').onclick=e=>{const b=e.target.closest('button'); if(!b||lock||b.classList.contains('open')) return;
+      const c=cards[b.dataset.i]; b.classList.add('open'); if(c.s==='h'||c.s==='d') b.classList.add('red'); b.innerHTML=face(c); open.push(b);
+      if(open.length<2) return; lock=true; const [p,q]=open.map(o=>cards[o.dataset.i]);
+      setTimeout(()=>{ if(p.r===q.r&&p.s===q.s){open.forEach(o=>o.classList.add('gone')); got++;} else {miss++; open.forEach(o=>{o.classList.remove('open','red');o.innerHTML='';});}
+        open=[]; lock=false; st.querySelector('#mMsg').textContent=`そろえたペア ${got}/6　ミスできる回数：あと${Math.max(0,6-miss)}回`;
+        if(got===6) fin(true); else if(miss>6){lock=true; fin(false,'ミスが7回になりました');} },650);};
+  }},
+ stop:{name:'10秒ストップ',rule:'スタートを押したら、心の中で10秒数えてストップを押します。3秒たつと表示が消えます。10.00秒との差が0.20秒以内なら勝ちです。',
+  play(st,fin){
+    st.innerHTML=`<p class="msg">ぴったり10秒でストップ</p><div class="clock" id="clk">0.00</div><button class="btn full" id="sBtn">スタート</button>`;
+    let t0=0; const clk=st.querySelector('#clk'), b=st.querySelector('#sBtn');
+    b.onclick=()=>{ if(!t0){ t0=performance.now(); b.textContent='ストップ'; gameTimer=setInterval(()=>{const s=(performance.now()-t0)/1000; clk.textContent=s<3?s.toFixed(2):'?.??';},30); return; }
+      stopTimers(); const s=(performance.now()-t0)/1000; clk.textContent=s.toFixed(2); b.disabled=true;
+      const d=Math.abs(s-10); fin(d<=0.2, `${s.toFixed(2)}秒（差${d.toFixed(2)}秒）`); };
+  }},
+ janken:{name:'じゃんけん',rule:'アプリのディーラーとじゃんけんで勝負します。先に2勝した方の勝ち。あいこはやり直しです。',
+  play(st,fin){
+    const H=[{k:'g',n:'グー',i:'<circle cx="12" cy="13" r="7" fill="currentColor"/>'},{k:'c',n:'チョキ',i:'<path d="M8 21l2-18M16 21l-2-18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'},{k:'p',n:'パー',i:'<circle cx="12" cy="14" r="5" fill="currentColor"/><path d="M12 9V2M8 10L5 4M16 10l3-6M7 14H1M17 14h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'}];
+    const ic=h=>`<svg viewBox="0 0 24 24">${h.i}</svg>`; let me=0, cpu=0;
+    const draw=(m,a,b)=>{st.innerHTML=`<div class="vsrow"><div>あなた<br>${a?ic(a):'<svg viewBox="0 0 24 24"></svg>'}<br><b>${me}勝</b></div><span class="vs">VS</span><div>ディーラー<br>${b?ic(b):'<svg viewBox="0 0 24 24"></svg>'}<br><b>${cpu}勝</b></div></div><p class="msg">${m}</p><div class="three">${H.map(h=>`<button class="btn hand" data-h="${h.k}">${ic(h)}${h.n}</button>`).join('')}</div>`;};
+    draw('じゃん、けん…');
+    st.onclick=e=>{const k=e.target.closest('[data-h]')?.dataset.h; if(!k) return;
+      const a=H.find(h=>h.k===k), b=H[Math.floor(Math.random()*3)];
+      if(a.k===b.k){draw('あいこ。もう一度',a,b);return;}
+      const w=(a.k==='g'&&b.k==='c')||(a.k==='c'&&b.k==='p')||(a.k==='p'&&b.k==='g'); w?me++:cpu++;
+      draw(w?'勝ち！':'負け…',a,b);
+      if(me===2||cpu===2){st.onclick=null; st.querySelectorAll('[data-h]').forEach(x=>x.disabled=true); fin(me===2,'ディーラーの勝ち');}};
+  }},
+ scratch:{name:'スクラッチ',rule:'3枚のパネルをタップして削ります。同じ絵が3つそろえば当たり。当たりの確率は4回に1回（デモ用の仮の設定）です。',
+  play(st,fin){
+    const S=['bulb','star','moon']; const win=Math.random()<0.25;
+    let res = win ? Array(3).fill(S[Math.floor(Math.random()*3)]) : (()=>{let r;do{r=[0,0,0].map(()=>S[Math.floor(Math.random()*3)]);}while(r[0]===r[1]&&r[1]===r[2]);return r;})();
+    st.innerHTML=`<p class="msg">パネルをタップして削ってください</p><div class="tiles">${res.map((s,i)=>`<button class="tile" data-i="${i}"><svg viewBox="${s==='bulb'?'0 0 40 52':'0 0 24 24'}" style="color:${s==='star'?'#c4442b':s==='moon'?'#2f5a3d':'#16130f'}"><use href="#${s}"/></svg><span class="cov">削る</span></button>`).join('')}</div>`;
+    let n=0; st.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{ if(t.classList.contains('open')) return; t.classList.add('open'); n++;
+      if(n===3){ st.querySelector('.msg').textContent = win?'3つそろいました！':'そろいませんでした'; fin(win,'そろいませんでした'); } });
+  }}
+};
+
+/* ---- お店側の設定 ---- */
+const SRC = {
+ caa1:{t:'消費者庁「景品規制の概要」',u:'https://www.caa.go.jp/policies/policy/representation/fair_labeling/premium_regulation/'},
+ caa2:{t:'消費者庁「景品に関するQ&A：総付景品について」（Q110・Q111）',u:'https://www.caa.go.jp/policies/policy/representation/fair_labeling/faq/premium/not_lotteries'},
+ caa3:{t:'消費者庁「景品に関するQ&A：懸賞について」（Q85）',u:'https://www.caa.go.jp/policies/policy/representation/fair_labeling/faq/premium/lotteries'},
+ caa4:{t:'消費者庁「景品に関するQ&A：その他（値引・割引券）」（Q41・Q43・Q46）',u:'https://www.caa.go.jp/policies/policy/representation/fair_labeling/faq/premium/other'},
+ npa:{t:'警察庁「風俗営業等の規制及び業務の適正化等に関する法律等の解釈運用基準」',u:'https://www.npa.go.jp/laws/notification/seian/hoan/hoantsutatu2/R080701kaisiyaku.pdf'},
+ ngs:{t:'長崎県警察「接待営業に関する確認書」（接待にあたる行為の例）',u:'https://www.police.pref.nagasaki.jp/police/wp-content/uploads/2025/11/1b9abc34cd9520988db37302363bda8d.pdf'},
+ akt:{t:'秋田県警察「飲食店営業を営む皆様へ」（深夜酒類提供飲食店の届出）',u:'https://www.police.pref.akita.lg.jp/uploads/contents/pages_0000000201_00/008_2810insyokuten.pdf'}
+};
+function warnings(s){
+  const w=[], sr=REWARDS[s.sr], gr=REWARDS[s.gr], night=s.type==='bar'||s.type==='snack';
+  if(s.type==='unknown') w.push({hi:true,t:'業態を設定してください',b:'業態によって必要な許可・届出と、注意する点が変わります。'});
+  if(night && s.svc.game) w.push({hi:true,t:'スタッフがお客様と一緒にゲームをしない',b:'お客様とともに遊戯・ゲーム・競技等を行うことは「接待」の例とされ、接待をするには風俗営業の許可が必要です。このアプリのゲームは、お客様が1人でアプリと対戦する形にしています。',s:['npa','ngs']});
+  if(night) w.push({t:'深夜0時以降にお酒を出す場合',b:'深夜（0時〜6時）に酒類を提供する飲食店は、営業所ごとに公安委員会への届出が必要です。各店の許可・届出の種類を確認してください。',s:['akt']});
+  if(s.svc.game){
+    w.push({hi:true,t:`ゲームの特典「${gr.t}」は「懸賞」にあたります`,b:'勝ち負けや運で渡す特典は一般懸賞です。1回の特典の価値は、取引価額5,000円未満なら取引価額の20倍まで、5,000円以上なら10万円まで。配る特典の総額は、対象期間の売上予定総額の2%までです。',s:['caa1','caa3']});
+    if(gr.kind==='discount') w.push({hi:true,t:'ゲームで渡す割引券は「値引き」になりません',b:'懸賞で割引する場合は値引きと認められず、景品類として一般懸賞の規制を受けます。「○%引き」にするときは割引額の上限を決めてください。',s:['caa4']});
+    w.push({t:'参加費を取らない',b:'ゲームは無料で、賞品はお店が出す形にしてください。お金や飲み代を賭けると賭博罪にあたるおそれがあります。'});
+  }
+  if(s.svc.stamp){
+    w.push({t:`スタンプ特典「${sr.t}」は「総付景品」にあたります`,b:'条件を満たした人にもれなく渡す特典は総付景品です。取引価額1,000円未満なら200円まで、1,000円以上なら取引価額の10分の2まで。購入を条件にせず来店だけで渡す場合、取引価額は原則100円とされ、上限は200円です。',s:['caa2']});
+    if(sr.kind==='discount') w.push({t:'自分のお店で使う割引券は規制の対象外になり得ます',b:'自店でだけ使える割引券は、取引通念上妥当な範囲なら値引きとして扱われ、景品規制はかかりません。ただし系列店でも使えるようにする場合、運営する法人が別だと景品類になり得ます。各店の運営法人を確認してください。',s:['caa4']});
+  }
+  if(sr.kind==='free'&&!sr.alcohol&&s.svc.stamp&&s.type==='food') w.push({t:`「${sr.t}」の扱いを確認する`,b:'注文した商品と同じものの割増は値引きになる場合がありますが、別の品物を付ける場合は景品類になります。迷う場合は総付景品の上限内で運用すると安全です。',s:['caa4']});
+  if(sr.alcohol||gr.alcohol) w.push({hi:true,t:'お酒の特典は20歳以上の方だけに',b:'20歳未満の方には提供しないでください（アプリ登録時に年齢確認をしています）。車やバイクで来店したお客様にも提供しないでください。'});
+  return w;
+}
+
+/* ---- マニュアル ---- */
+const P='<span class="prod">本番で追加</span>';
+const MAN = {
+ guest:{
+  lead:'お客様がアプリを使うときの流れと、困ったときの解決方法です。お店のスタッフがお客様に説明するときにも使えます。',
+  flow:['アプリを開く','年齢確認・同意','来店したお店を選ぶ','店内のバーコードを読み取る','スタンプ・特典・ゲーム'],
+  things:[
+   ['app','会員アプリ（このアプリ）','スマートフォンのブラウザで開きます。インストールは不要です。'],
+   ['app','会員証','トップ画面の黄色いカード。全店共通の会員番号と2次元バーコードが表示されます。'],
+   ['obj','スマートフォン','カメラが使えてインターネットにつながるもの。'],
+   ['obj','アプリ案内ポスター','店内に掲示。2次元バーコードを読み取るとアプリが開きます。'],
+   ['obj','店内の2次元バーコード','カウンターやテーブルのスタンド。お店ごとに違うコードで、読み取ると来店スタンプが付きます。'],
+   ['per','お店のスタッフ','特典を使うときに画面を確認します。困ったときの相談先です。']
+  ],
+  steps:[
+   {t:'はじめて使う',o:['お店のポスターの2次元バーコードを、スマートフォンのカメラで読み取ります。','「私は20歳以上です」と「利用規約とプライバシーポリシーに同意します」にチェックを入れます。','お店からのお知らせが欲しい場合は「お知らせを受け取る」にもチェックを入れます（任意）。','「はじめる」を押すと、会員証とお店の一覧が表示されます。'],tip:'20歳未満の方は利用できません。'},
+   {t:'お店に入る（来店スタンプ）',o:['トップ画面で、来店したお店のロゴを押します。','読み取り画面が開いたら、店内の2次元バーコードを枠の中に写します。','読み取れるとスタンプが1つ付き、お店の画面に進みます。'],tip:'デモでは「読み取る（デモ）」ボタンで読み取りを再現しています。スキップした場合、スタンプは付きません。'},
+   {t:'スタンプをためる',o:['スタンプタブで、たまった数と、あと何個で特典がもらえるかを確認できます。','スタンプは全店共通です。どのお店で押しても同じカードにたまります。','交換に必要な個数と特典の内容は、お店ごとに違います。','必要な個数がたまると、特典タブに特典が自動で届きます。']},
+   {t:'特典を使う',o:['特典タブを開き、使いたい特典の「スタッフの前で使う」を押します。','表示された画面をスタッフに見せます。','スタッフが「確認しました」を押すと使用済みになり、特典を受け取れます。'],tip:'「確認しました」を押した後は元に戻せません。期限を過ぎた特典は使えません。'},
+   {t:'イベントを見る',o:['イベントタブで、そのお店と系列店全体のイベント・お知らせを確認できます。','「全店」の表示があるものは、系列店すべてが対象です。']},
+   {t:'ゲームで遊ぶ',o:['ゲームタブを開きます。遊べるゲームはお店ごとに違います。','「チャレンジする」を押して遊びます。参加は無料で、1日1回までです。','勝つと特典タブにクーポンが届きます。'],tip:'お金や飲み物を賭けることはできません。ゲームのないお店もあります。'}
+  ],
+  trouble:[
+   {q:'2次元バーコードが読み取れない',c:'暗い、距離が近すぎる・遠すぎる、カメラのレンズが汚れている、カメラの使用が許可されていない、など。',f:['バーコードとスマートフォンの距離を15〜30cmほどにして、明るい場所で写します。','カメラのレンズを拭きます。','「カメラへのアクセスを許可しますか」と出たら「許可」を押します。拒否してしまった場合は、スマートフォンの設定からブラウザのカメラを許可します。','それでも読み取れないときはスタッフに声をかけてください。スタッフの画面からスタンプを付けられます'+P+'。']},
+   {q:'スタンプが付かない',c:'バーコードを読み取らずにスキップした、同じお店で同じ日にすでに読み取っている'+P+'、通信が切れている、など。',f:['お店の画面のスタンプタブ上部で「本日チェックイン済み」か確認します。','「まだチェックインしていません」と出ている場合は、「読み取る」を押してもう一度読み取ります。','通信が不安定なときは、電波の良い場所で画面を読み込み直します。']},
+   {q:'もらったはずの特典が見つからない',c:'特典は発行したお店の特典タブに入ります。別のお店の画面を見ている可能性があります。',f:['トップ画面に戻り、特典をもらったお店のロゴを押します。','特典タブを開いて確認します。','期限を過ぎた特典は表示されなくなります'+P+'。']},
+   {q:'間違えて「スタッフの前で使う」を押した',c:'確認画面が開いただけで、まだ使用済みにはなっていません。',f:['確認画面の「やめる」を押せば、特典はそのまま残ります。','スタッフが「確認しました」を押した後は元に戻せません。間違いの場合はスタッフに相談してください。']},
+   {q:'ゲームが遊べない・もう一度遊びたい',c:'ゲームは各店1日1回までです。ゲームを行っていないお店もあります。',f:['ゲームタブがない場合、そのお店ではゲームを行っていません。','「本日のチャレンジは終了しています」と出たら、翌日にもう一度遊べます。','デモでは確認のため、何度でも遊べるようにしています。']},
+   {q:'スマートフォンを買い替えた・データを引き継ぎたい',c:'デモにはログイン機能がありません。',f:['本番では、会員番号と電話番号などで引き継げるようにする予定です'+P+'（方式は要検討）。']},
+   {q:'お知らせを止めたい',c:'登録時に「お知らせを受け取る」を選んでいます。',f:['会員設定画面から、お知らせの受け取りをいつでも止められるようにします'+P+'。']}
+  ]
+ },
+ staff:{
+  lead:'お店のスタッフが使う画面と実物、毎日の運用、困ったときの対応です。新しく入ったスタッフにも、この画面を見せて説明できます。',
+  flow:['開店前の準備','お客様の受付','読み取りの声かけ','特典の確認','閉店後の確認'],
+  things:[
+   ['app','お客様用アプリ','お客様のスマートフォンで動きます。スタッフは特典の確認画面で「確認しました」を押します。'],
+   ['app','お店側の画面（この画面）','業態・サービス・ゲーム・特典の設定と、景品表示法などの注意、このマニュアル。'],
+   ['app','スタッフ用の管理画面'+P,'手動でのスタンプ付与、特典の取り消し、イベントの登録、来店状況の確認。'],
+   ['obj','店内の2次元バーコード','お店ごとに違うコード。カウンターやテーブルにスタンドで設置します。予備も用意します。'],
+   ['obj','アプリ案内ポスター・POP','入口やレジ横に掲示。読み取るとアプリが開きます。'],
+   ['obj','スタッフ用のスマートフォンかタブレット','管理画面の操作用'+P+'。'],
+   ['obj','特典の品物','割引、ドリンク、トッピング、ダーツ券など。在庫を切らさないように管理します。'],
+   ['per','店長・本部の担当者','設定の変更、トラブルの判断、法令の確認の窓口。']
+  ],
+  steps:[
+   {t:'開店前の準備',o:['2次元バーコードのスタンドが決まった場所にあるか、汚れやかすれがないか確認します。','特典の品物（ドリンク、トッピングなど）の在庫を確認します。','その日のイベントがあれば、アプリのイベント表示と内容が合っているか確認します。']},
+   {t:'はじめてのお客様を案内する',o:['「会員アプリでスタンプがたまります」と声をかけ、ポスターの2次元バーコードを案内します。','アプリは20歳以上の方のみ利用できます。20歳未満に見える場合は、身分証で年齢を確認します。','登録が終わったら、来店したお店を選び、店内のバーコードを読み取るよう案内します。']},
+   {t:'来店スタンプを付けてもらう',o:['お客様にカウンターやテーブルの2次元バーコードを読み取ってもらいます。','読み取れると、お客様の画面に「本日チェックイン済み」と表示されます。','読み取れない場合は「困ったとき」を見て対応します。']},
+   {t:'特典を確認して渡す',o:['お客様が「スタッフの前で使う」を押した画面を見せてもらいます。','次の4点を確認します：自分のお店の名前か／特典の内容／期限内か／表示されている日時が今の時刻か。','問題なければ「確認しました」を押し、特典を提供します。'],tip:'「確認しました」は取り消せません。必ず内容を見てから押してください。'},
+   {t:'ゲームの運用',o:['ゲームはお客様が1人でアプリと対戦します。スタッフはお客様と一緒にゲームをしません。','参加は無料です。お金や飲み代を賭けることはできません。','結果はアプリの表示どおりです。スタッフの判断でやり直しや結果の変更はしません。'],tip:'スタッフがお客様と一緒にゲームをすると「接待」とみなされ、風俗営業の許可が必要になるおそれがあります。詳しくは「設定と注意」タブを確認してください。'},
+   {t:'設定を変える（店長・本部）',o:['「設定と注意」タブで、設定するお店のロゴを選びます。','業態、使うサービス、ゲーム、スタンプ数、特典を選びます。','設定を変えるたびに、下の「特典を出すときの注意」が変わります。すべて読んでから運用を始めます。'],tip:'特典の金額や上限を決めたら、出典の公的資料と照らして確認します。'},
+   {t:'イベントを告知する',o:['管理画面からイベント名・日付・内容・対象店舗を登録します'+P+'。','登録したイベントは、お客様のイベントタブに表示されます。','お知らせを受け取ると答えたお客様にだけ、通知を送ります'+P+'。']},
+   {t:'閉店後の確認',o:['2次元バーコードのスタンドを回収するか、所定の場所に戻します。','特典の提供数を確認し、在庫を補充します。','トラブルがあれば、店長・本部の担当者に報告します。']}
+  ],
+  trouble:[
+   {q:'お客様がバーコードを読み取れない',c:'照明が暗い、バーコードの汚れやかすれ、お客様のスマートフォンでカメラが許可されていない、など。',f:['バーコードを明るい場所に移すか、スマートフォンのライトで照らします。','汚れやかすれがあれば、予備のバーコードと交換します。','お客様にカメラの使用を許可してもらいます（お客様の視点のマニュアルを参照）。','それでも読めない場合は、管理画面からお客様の会員番号を入力してスタンプを付けます'+P+'。']},
+   {q:'特典の画面がスクリーンショットかもしれない',c:'画像を保存して使い回そうとしている可能性があります。',f:['画面に表示された日時が今の時刻か確認します。','画面を少し動かしてもらい、実際のアプリの画面か確認します。','本番では、画面上で動く表示を入れてスクリーンショットと見分けられるようにします'+P+'。']},
+   {q:'間違えて「確認しました」を押した',c:'特典が使用済みになりました。デモでは取り消せません。',f:['特典を提供していない場合は、店長・本部の担当者に連絡します。','本番では、管理画面から一定時間内に取り消せるようにします'+P+'（方法は要検討）。']},
+   {q:'20歳未満かもしれないお客様',c:'アプリの年齢確認は本人の申告です。',f:['身分証で年齢を確認します。','20歳未満の場合、お酒と、お酒の特典（ビール1杯無料など）は提供しません。','登録の取り消しが必要な場合は、店長・本部の担当者に連絡します'+P+'。']},
+   {q:'系列店の特典を使いたいと言われた',c:'特典は発行したお店でのみ使えます。運営法人が別のお店の割引券は、景品類として扱われる場合があります。',f:['お客様に、特典を発行したお店の特典タブで確認してもらい、そのお店で使うよう案内します。','系列店どうしで使えるようにしたい場合は、本部で法令を確認してから設定します。']},
+   {q:'特典の品物が品切れになった',c:'在庫が足りません。',f:['同じくらいの価値の品物で代わりに提供できるか、店長が判断します。','長く続く場合は「設定と注意」タブで特典の内容を変えます。']},
+   {q:'ゲームの結果に納得してもらえない',c:'結果はアプリが決めています。',f:['結果はアプリの表示どおりで、スタッフは変更できないことを伝えます。','翌日にもう一度挑戦できることを案内します。']},
+   {q:'アプリが開かない・表示されない',c:'通信の不具合や、サービス側の障害の可能性があります。',f:['お客様に画面を読み込み直してもらいます。','複数のお客様で同じことが起きる場合は、店長・本部の担当者に連絡します。','障害中にスタンプをどう扱うか（紙での代わりなど）は、事前に決めておきます（要確認）。']},
+   {q:'バーコードが持ち去られた・写真に撮られた',c:'店外で読み取られると、来店していなくてもスタンプが付くおそれがあります。',f:['予備のバーコードと交換し、本部に報告します。','本番では、コードを定期的に変える機能と、1日1回の制限を入れます'+P+'。']}
+  ]
+ }
+};
+let manView='guest';
+function renderManual(){
+  const m=MAN[manView], q=$('mSearch').value.trim();
+  const tr=m.trouble.filter(t=>!q||(t.q+t.c+t.f.join('')).includes(q));
+  $('manBody').innerHTML = `${q?'':`<p style="margin:0 0 12px;font-size:14px">${m.lead}</p>
+    <h3 class="mh">全体の流れ</h3><div class="panel"><div class="flow">${m.flow.map((f,i)=>`${i?'<i>→</i>':''}<span>${f}</span>`).join('')}</div></div>
+    <h3 class="mh">使うもの（アプリ・実物・人）</h3><div class="panel things">${m.things.map(([k,n,d])=>`<div class="thing"><span class="kind k-${k}">${{app:'アプリ',obj:'実物',per:'人'}[k]}</span><div><b>${n}</b><p>${d}</p></div></div>`).join('')}</div>
+    <h3 class="mh">使い方</h3>${m.steps.map((st,i)=>`<details class="mi"${i===0?' open':''}><summary>${i+1}. ${st.t}</summary><div class="mib"><ol>${st.o.map(x=>`<li>${x}</li>`).join('')}</ol>${st.tip?`<div class="tip">${st.tip}</div>`:''}</div></details>`).join('')}`}
+    <h3 class="mh">困ったとき${q?`（「${esc(q)}」で${tr.length}件）`:''}</h3>
+    ${tr.length?tr.map(t=>`<details class="mi tr"${q?' open':''}><summary>${t.q}</summary><div class="mib"><dl><dt>考えられる原因</dt><dd>${t.c}</dd><dt>アプリでの解決方法</dt><dd><ol>${t.f.map(x=>`<li>${x}</li>`).join('')}</ol></dd></dl></div></details>`).join(''):'<div class="empty">見つかりませんでした。別の言葉で検索してください</div>'}
+    <p class="muted">「本番で追加」と書いた機能は、デモには入っていません。本番の開発で追加する予定のものです。</p>`;
+}
+document.querySelectorAll('[data-adm]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-adm]').forEach(x=>x.setAttribute('aria-selected',x===b));
+  const man=b.dataset.adm==='man'; $('admMan').hidden=!man; $('admSet').hidden=man; if(man) renderManual(); window.scrollTo(0,0);
+}));
+document.querySelectorAll('[data-man]').forEach(b=>b.addEventListener('click',()=>{
+  manView=b.dataset.man; document.querySelectorAll('[data-man]').forEach(x=>x.setAttribute('aria-selected',x===b)); renderManual();
+}));
+$('mSearch').addEventListener('input',renderManual);
+let cfgId='lumos';
+$('adminBtn').addEventListener('click',()=>{cfgId='lumos';renderAdmin();show('admin');});
+function renderAdmin(){
+  const s=STORES.find(x=>x.id===cfgId);
+  $('pick').innerHTML = STORES.map(x=>`<button data-p="${x.id}" aria-pressed="${x.id===cfgId}">${badge(x)}${esc(x.short||x.name)}</button>`).join('');
+  const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${esc(typeof l==='string'?l:l.t||l.name)}</option>`).join('');
+  $('cfgForm').innerHTML = `<h3 style="margin:0 0 6px">${esc(s.name)}</h3>
+    <label class="fld">業態<select data-f="type">${opt(TYPES,s.type)}</select></label>
+    <div class="fld" style="grid-template-columns:1fr"><span>サービス</span><div class="sws">${Object.keys(SVC_LABEL).map(k=>`<label class="sw">${SVC_LABEL[k]}<input type="checkbox" data-svc="${k}"${s.svc[k]?' checked':''}></label>`).join('')}</div></div>
+    <label class="fld">ゲーム<select data-f="game"${s.svc.game?'':' disabled'}>${opt(GAMES,s.game)}</select></label>
+    <label class="fld">スタンプ数<input type="number" min="3" max="20" data-f="goal" value="${s.goal}" inputmode="numeric"></label>
+    <label class="fld">スタンプ特典<select data-f="sr">${opt(REWARDS,s.sr)}</select></label>
+    <label class="fld">ゲーム特典<select data-f="gr"${s.svc.game?'':' disabled'}>${opt(REWARDS,s.gr)}</select></label>`;
+  const w=warnings(s), used=new Set();
+  $('wnHead').textContent = `特典を出すときの注意（${w.length}件）`;
+  $('wnList').innerHTML = w.map(x=>{ (x.s||[]).forEach(k=>used.add(k)); return `<div class="wn${x.hi?' hi':''}"><h4><svg><use href="#warn"/></svg>${esc(x.t)}</h4><p>${esc(x.b)}</p>${x.s?`<div class="src">出典：${x.s.map(k=>esc(SRC[k].t)).join('／')}</div>`:''}</div>`; }).join('');
+  $('srcList').innerHTML = Object.entries(SRC).filter(([k])=>used.has(k)).map(([,v])=>`<li><a href="${v.u}" target="_blank" rel="noopener">${esc(v.t)}</a><br><span class="muted">${esc(v.u)}</span></li>`).join('') || '<li>この設定で表示している出典はありません</li>';
+}
+$('pick').addEventListener('click',e=>{const b=e.target.closest('[data-p]'); if(b){cfgId=b.dataset.p; renderAdmin();}});
+$('cfgForm').addEventListener('change',e=>{
+  const s=STORES.find(x=>x.id===cfgId), el=e.target;
+  if(el.dataset.svc){ if(!el.checked && Object.values(s.svc).filter(Boolean).length===1){el.checked=true;toast('最低1つのサービスが必要です');return;} s.svc[el.dataset.svc]=el.checked; }
+  else if(el.dataset.f==='goal'){ s.goal=Math.min(20,Math.max(3,parseInt(el.value,10)||10)); }
+  else if(el.dataset.f){ s[el.dataset.f]=el.value; }
+  renderAdmin(); toast('設定を変更しました（デモ）');
+});
+}
+</script>
+</body>
+</html>
