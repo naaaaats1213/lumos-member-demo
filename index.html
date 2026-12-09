@@ -88,6 +88,7 @@ h2{font-size:20px;line-height:1.25;margin:20px 0 10px;font-weight:900}
 .badge .own{width:100%;height:100%;background:var(--y);display:grid;place-items:center;font-size:clamp(15px,4.6vw,19px);padding:0 14%;border:3px solid var(--k);border-radius:50%}
 .badge .txt{width:100%;height:100%;background:var(--k);color:var(--y);display:grid;place-items:center;border-radius:50%;font-weight:900;font-size:clamp(20px,6vw,26px);border:3px solid var(--y);box-shadow:inset 0 0 0 5px var(--k)}
 .store:hover .badge{transform:translateY(-2px)}
+.store:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 7px)}
 .store .cap{display:block;margin-top:12px;font-weight:700;font-size:15px;line-height:1.3}
 .store .cap small{display:block;font-weight:400;color:var(--sub);font-size:12px}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:4px}
@@ -391,13 +392,12 @@ const STORES = [
   events:[EV_ALL,{d:addDays(13),t:'トランプ大会ナイト',body:'お客様同士のハイ＆ロー大会。参加無料。',tag:'BAR LUMOS'}]},
  {id:'just',img:'img/barjust.png',name:'BAR JUST',type:'bar',svc:{stamp:true,coupon:true,event:true,game:true},goal:10,sr:'disc',gr:'disc',game:'darts',events:[EV_ALL]},
  {id:'rumosu',img:'img/rumosu.png',name:'スナック るーもす!',type:'snack',svc:{stamp:true,coupon:true,event:true,game:true},goal:10,sr:'karaoke',gr:'karaoke',game:'memory',events:[EV_ALL]},
- {id:'marujyu',img:'img/marujyu.png',name:'まる重',type:'food',svc:{stamp:true,coupon:true,event:true,game:true},goal:8,sr:'topping',gr:'topping',game:'stop',events:[EV_ALL]},
  {id:'asobiba',img:'img/asobiba.png',short:'ASOBIBA',name:'ASOBIBA LUMOS',type:'unknown',svc:{stamp:true,coupon:true,event:true,game:true},goal:8,sr:'topping',gr:'topping',game:'janken',events:[EV_ALL]},
  {id:'tori',img:'img/torichaoz.png',name:'都町中華 とりちゃおず',type:'food',svc:{stamp:true,coupon:true,event:true,game:true},goal:8,sr:'beer',gr:'beer',game:'scratch',events:[EV_ALL]}
 ];
 STORES.forEach(s=>s.coupons=[]);
 STORES[0].coupons.push({id:1,t:'お会計割引券',note:'スタンプ10個達成特典／割引額は店舗で設定（要確認）',until:addDays(90)});
-const ME = {no:'000128',name:'デモ 会員 様',stamps:6,visits:{lumos:21,just:4,rumosu:2,marujyu:6,asobiba:1,tori:3},played:{},checkin:{}};
+const ME = {no:'000128',name:'デモ 会員 様',stamps:6,visits:{lumos:21,just:4,rumosu:2,asobiba:1,tori:3},played:{},checkin:{}};
 let cur = null;
 
 function qr(no){
